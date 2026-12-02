@@ -1,6 +1,6 @@
 const express = require("express");
 const auth = require("../middleware/auth");
-const analyze = require("../services/llm");
+const { queue } = require("../queue/queue");
 
 module.exports = (pool) => {
   const router = express.Router();
@@ -10,18 +10,36 @@ module.exports = (pool) => {
     if (!Number.isInteger(resumeId) || typeof jobDescription !== "string" || !jobDescription.trim()) {
       return res.status(400).json({ error: "Invalid input" });
     }
+
     const { rows } = await pool.query(
       "SELECT content FROM resumes WHERE id = $1 AND user_id = $2",
       [resumeId, req.userId]
     );
     if (!rows[0]) return res.status(404).json({ error: "Resume not found" });
 
-    const result = await analyze(rows[0].content, jobDescription);
-    await pool.query(
-      "INSERT INTO analyses (resume_id, job_description, status, result) VALUES ($1, $2, 'done', $3)",
-      [resumeId, jobDescription, result]
+    const saved = await pool.query(
+      "INSERT INTO analyses (resume_id, job_description) VALUES ($1, $2) RETURNING id",
+      [resumeId, jobDescription]
     );
-    res.status(201).json(result);
+    const id = saved.rows[0].id;
+
+    await queue.add(
+      "analyze",
+      { id, resume: rows[0].content, jobDescription },
+      { attempts: 2, backoff: { type: "exponential", delay: 5000 } }
+    );
+    res.status(202).json({ id, status: "processing" });
+  });
+
+  router.get("/:id", auth, async (req, res) => {
+    const { rows } = await pool.query(
+      `SELECT a.id, a.status, a.result FROM analyses a
+       JOIN resumes r ON r.id = a.resume_id
+       WHERE a.id = $1 AND r.user_id = $2`,
+      [Number(req.params.id) || 0, req.userId]
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Not found" });
+    res.json(rows[0]);
   });
 
   return router;

@@ -14,6 +14,17 @@ async function run() {
     headers: { ...headers, Authorization: `Bearer ${token}` },
     body: JSON.stringify({ resumeId: 1, jobDescription: "SDE-1: React, Node.js, SQL, Docker, AWS" }),
   });
-  console.log(res.status, await res.text());
+    const { id } = await res.json();
+  console.log(res.status, id);
+
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const check = await fetch(`${base}/analyses/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await check.json();
+    console.log(data);
+    if (data.status !== "processing") break;
+  }
 }
 run();

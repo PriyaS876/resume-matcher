@@ -21,5 +21,5 @@ app.get("/health", async (req, res) => {
     res.status(500).json({ ok: false });
   }
 });
-
+require("./queue/worker")(pool);
 app.listen(process.env.PORT, () => console.log("Server started"));
