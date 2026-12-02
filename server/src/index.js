@@ -9,6 +9,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 app.use(cors());
 app.use(express.json());
 app.use("/auth", require("./routes/auth")(pool));
+app.use("/resumes", require("./routes/resumes")(pool));
 
 app.get("/health", async (req, res) => {
   try {
