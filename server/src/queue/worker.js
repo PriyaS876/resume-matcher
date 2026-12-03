@@ -14,7 +14,7 @@ module.exports = (pool) => {
   );
 
   worker.on("failed", async (job, err) => {
-    console.error(err.message);
+        console.log("ANALYSIS ERROR:", err.status, err.message);
     if (job && job.attemptsMade >= job.opts.attempts) {
       await pool.query("UPDATE analyses SET status = 'failed' WHERE id = $1", [job.data.id]);
     }
