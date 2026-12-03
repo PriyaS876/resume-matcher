@@ -54,7 +54,7 @@ export default function App() {
           setResult(data.result);
           return setMessage("");
         }
-        if (data.status === "failed") throw new Error("Analysis failed, dobara try karein");
+                if (data.status === "failed") throw new Error("Analysis failed: " + (data.result?.error || "unknown"));
         await new Promise((r) => setTimeout(r, 2000));
       }
       throw new Error("Zyada time lag raha hai, baad mein try karein");
