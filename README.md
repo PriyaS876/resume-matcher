@@ -1,48 +1,16 @@
-<div align="center">
+\# ResumeMatch
 
 
 
-\# 📄 ResumeMatch
+ResumeMatch checks how well your resume fits a job. You upload your resume, paste the job description, and the app tells you your match score, which skills you already have, which skills are missing, and how to improve your resume.
 
 
 
-\*\*AI-powered resume and job description matcher\*\*
+\*\*Live demo:\*\* https://resume-matcher-blond.vercel.app
 
 
 
-Upload your resume, paste a job description, and instantly see your match score, missing skills and improvement tips.
-
-
-
-!\[React](https://img.shields.io/badge/React-20232A?logo=react\&logoColor=61DAFB)
-
-!\[Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs\&logoColor=white)
-
-!\[PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql\&logoColor=white)
-
-!\[Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis\&logoColor=white)
-
-!\[Gemini](https://img.shields.io/badge/Gemini\_API-4285F4?logo=googlegemini\&logoColor=white)
-
-
-
-\### 🚀 \[Live Demo](https://resume-matcher-blond.vercel.app)
-
-
-
-</div>
-
-
-
-> ⏳ The backend runs on a free tier, so the first request may take about a minute to wake up.
-
-
-
-\---
-
-
-
-\## 📸 Screenshot
+> The backend runs on a free server. If nobody used it for a while, the first request can take about a minute to wake it up.
 
 
 
@@ -54,43 +22,35 @@ Upload your resume, paste a job description, and instantly see your match score,
 
 
 
-\## 📑 Table of Contents
+\## Contents
 
 
 
-\- \[Features](#-features)
+1\. \[What problem does it solve?](#1-what-problem-does-it-solve)
 
-\- \[Tech Stack](#-tech-stack)
+2\. \[How to use it](#2-how-to-use-it)
 
-\- \[Architecture](#-architecture)
+3\. \[Features](#3-features)
 
-\- \[Run Locally](#-run-locally)
+4\. \[Tech stack](#4-tech-stack)
 
-\- \[Challenges and Learnings](#-challenges-and-learnings)
+5\. \[How it works](#5-how-it-works)
 
-\- \[Author](#-author)
+6\. \[Folder structure](#6-folder-structure)
 
+7\. \[Database](#7-database)
 
+8\. \[API endpoints](#8-api-endpoints)
 
-\---
+9\. \[Run it on your computer](#9-run-it-on-your-computer)
 
+10\. \[Deployment](#10-deployment)
 
+11\. \[Problems I faced and what I learned](#11-problems-i-faced-and-what-i-learned)
 
-\## ✨ Features
+12\. \[Future plans](#12-future-plans)
 
-
-
-\- 📤 Resume PDF upload with text extraction
-
-\- 🎯 Match score with matched and missing skills
-
-\- 💡 AI-generated tips to improve your resume
-
-\- ⚡ Asynchronous analysis using a BullMQ job queue with retries
-
-\- 🗂️ Result caching and API rate limiting
-
-\- 🔐 JWT authentication with bcrypt password hashing
+13\. \[Author](#13-author)
 
 
 
@@ -98,33 +58,97 @@ Upload your resume, paste a job description, and instantly see your match score,
 
 
 
-\## 🛠️ Tech Stack
+\## 1. What problem does it solve?
 
 
 
-| Layer | Technology |
-
-|-------|------------|
-
-| Frontend | React, Vite |
-
-| Backend | Node.js, Express |
-
-| Database | PostgreSQL (Neon) |
-
-| Queue and Cache | Redis, BullMQ |
-
-| AI | Gemini API |
-
-| Hosting | Vercel (frontend), Render (backend) |
+Many job seekers do not know why their resume gets rejected. Often the reason is simple: the resume does not mention the skills the job asks for.
 
 
 
-\---
+ResumeMatch compares your resume with a job description and shows exactly what is missing, so you can fix your resume before applying.
 
 
 
-\## 🏗️ Architecture
+\## 2. How to use it
+
+
+
+1\. Create an account and log in.
+
+2\. Upload your resume as a PDF.
+
+3\. Paste the job description.
+
+4\. Click \*\*Analyze\*\*.
+
+5\. See your result:
+
+&#x20;  - Match score (for example, 83%)
+
+&#x20;  - Matched skills
+
+&#x20;  - Missing skills
+
+&#x20;  - Tips to improve your resume
+
+
+
+\## 3. Features
+
+
+
+| Feature | What it means |
+
+|---------|---------------|
+
+| PDF upload | Reads the text from your resume PDF automatically |
+
+| Match score | Shows a percentage of how many required skills you have |
+
+| Matched and missing skills | Shows what you have and what you need to add |
+
+| Improvement tips | AI suggests how to change your resume for this job |
+
+| Background processing | The AI work runs in the background, so the app never freezes |
+
+| Automatic retries | If the AI request fails, the app tries again by itself |
+
+| Caching | Same request again? The saved result is shown quickly |
+
+| Rate limiting | Stops one user from sending too many requests |
+
+| Secure login | Passwords are hashed with bcrypt and login uses JWT tokens |
+
+
+
+\## 4. Tech stack
+
+
+
+| Part | Technology | Why I used it |
+
+|------|------------|---------------|
+
+| Frontend | React, Vite | Fast and simple way to build the user interface |
+
+| Backend | Node.js, Express | Easy to build REST APIs in JavaScript |
+
+| Database | PostgreSQL (Neon) | Stores users, resumes and results safely |
+
+| Queue | BullMQ | Runs the slow AI work in the background |
+
+| Redis | Render Key Value | Needed by BullMQ, also used for caching and rate limiting |
+
+| AI | Google Gemini API | Compares the resume with the job description |
+
+| Login | JWT, bcrypt | Secure authentication |
+
+| Hosting | Vercel, Render, Neon | Free hosting for frontend, backend and database |
+
+
+
+\## 5. How it works
 
 
 
@@ -132,47 +156,141 @@ Upload your resume, paste a job description, and instantly see your match score,
 
 flowchart LR
 
-&#x20;   A\[React Client] -->|Upload resume + JD| B\[Express API]
+&#x20;   A\[React app] -->|Resume + job description| B\[Express API]
 
 &#x20;   B -->|Save request| C\[(PostgreSQL)]
 
-&#x20;   B -->|Add job| D\[(Redis / BullMQ)]
+&#x20;   B -->|Add job| D\[(Redis + BullMQ)]
 
 &#x20;   D --> E\[Worker]
 
-&#x20;   E -->|Analyze| F\[Gemini API]
+&#x20;   E -->|Ask for analysis| F\[Gemini API]
 
 &#x20;   E -->|Save result| C
 
-&#x20;   A -->|Poll for result| B
+&#x20;   A -->|Keep checking for result| B
 
 ```
 
 
 
-\*\*Flow:\*\*
+In simple steps:
 
 
 
-1\. The user logs in, uploads a resume and pastes a job description.
+1\. The user sends the resume and job description from the React app.
 
-2\. The API stores the request, adds a job to the queue and responds immediately.
+2\. The API saves the request in the database with status `pending` and adds a job to the queue.
 
-3\. A background worker calls the Gemini API and saves the result in PostgreSQL.
+3\. The API replies immediately, so the user does not wait.
 
-4\. The frontend polls the API and shows the score.
+4\. A background worker takes the job and sends it to Gemini.
 
+5\. The worker saves the result and changes the status to `done`. If it keeps failing, the status becomes `failed`.
 
-
-\*\*Score\*\* = matched skills / total required skills x 100
-
-
-
-\---
+6\. The React app keeps checking the status and shows the result when it is ready.
 
 
 
-\## 💻 Run Locally
+\*\*Why a queue?\*\* The AI can take several seconds. With a queue, the API stays fast and failed jobs can be retried.
+
+
+
+\*\*Score formula:\*\* matched skills / total required skills x 100
+
+
+
+Example: 10 matched out of 12 required skills = 83%.
+
+
+
+\## 6. Folder structure
+
+
+
+```
+
+resume-matcher/
+
+├── client/                  React frontend
+
+│   └── src/App.jsx          Main screen
+
+├── server/                  Express backend
+
+│   └── src/
+
+│       ├── index.js         Server start, routes, /health
+
+│       ├── db/schema.sql    Database tables
+
+│       ├── queue/
+
+│       │   ├── queue.js     Queue and Redis connection
+
+│       │   └── worker.js    Background worker
+
+│       └── services/
+
+│           └── llm.js       Gemini API call
+
+├── docs/screenshot.png      Screenshot used in this README
+
+└── README.md
+
+```
+
+
+
+\## 7. Database
+
+
+
+| Table | What it stores |
+
+|-------|----------------|
+
+| `users` | Email and hashed password of each user |
+
+| `resumes` | Text taken from the uploaded resume |
+
+| `analyses` | Each analysis request, its status (`pending`, `done`, `failed`) and the result |
+
+
+
+The full SQL is in `server/src/db/schema.sql`.
+
+
+
+\## 8. API endpoints
+
+
+
+| Method | Endpoint | What it does |
+
+|--------|----------|--------------|
+
+| GET | `/health` | Checks that the server and database are working |
+
+| POST | `/auth/register` | Creates a new account |
+
+| POST | `/auth/login` | Logs in and returns a token |
+
+| POST | `/analyze` | Sends a resume and job description for analysis |
+
+| GET | `/analyze/:id` | Returns the status and result of an analysis |
+
+
+
+\## 9. Run it on your computer
+
+
+
+\*\*You need:\*\* Node.js 18 or higher, a PostgreSQL database, a Redis server and a Gemini API key.
+
+
+
+\*\*Step 1: Download the code\*\*
 
 
 
@@ -186,7 +304,7 @@ cd resume-matcher
 
 
 
-\*\*Backend\*\*
+\*\*Step 2: Start the backend\*\*
 
 
 
@@ -200,27 +318,27 @@ npm install
 
 
 
-Create `server/.env`:
+Create a file `server/.env` and add:
 
 
 
-```
+| Variable | What to put |
 
-DATABASE\_URL=your\_postgres\_url
+|----------|-------------|
 
-REDIS\_URL=your\_redis\_url
+| `DATABASE\_URL` | Your PostgreSQL connection string |
 
-JWT\_SECRET=your\_secret
+| `REDIS\_URL` | Your Redis URL |
 
-GEMINI\_API\_KEY=your\_key
+| `JWT\_SECRET` | Any long random text |
 
-GEMINI\_MODEL=your\_model
+| `GEMINI\_API\_KEY` | Your Gemini API key |
 
-```
+| `GEMINI\_MODEL` | The Gemini model name you want to use |
 
 
 
-Run `server/src/db/schema.sql` on your database, then:
+Run the SQL from `server/src/db/schema.sql` on your database to create the tables. Then:
 
 
 
@@ -232,7 +350,15 @@ npm start
 
 
 
-\*\*Frontend\*\*
+Open `http://localhost:5000/health`. You should see `{"ok":true,"db":"connected"}`.
+
+
+
+\*\*Step 3: Start the frontend\*\*
+
+
+
+Open a new terminal:
 
 
 
@@ -258,6 +384,10 @@ VITE\_API\_URL=http://localhost:5000
 
 
 
+Then:
+
+
+
 ```bash
 
 npm run dev
@@ -266,27 +396,81 @@ npm run dev
 
 
 
-\---
+Open the link shown in the terminal.
 
 
 
-\## 🧠 Challenges and Learnings
+\## 10. Deployment
 
 
 
-\- \*\*Region-based API failure:\*\* in production, the Gemini API rejected requests from the Singapore region with "User location is not supported". I found the cause through error logging and fixed it by moving the backend and Redis to Oregon (US West).
+| Part | Platform | Settings |
 
-\- \*\*Slow AI calls:\*\* moved analysis to a background queue so the API responds instantly and failed jobs retry automatically.
+|------|----------|----------|
+
+| Frontend | Vercel | Root directory `client`, framework Vite, variable `VITE\_API\_URL` |
+
+| Backend | Render | Root directory `server`, build `npm install`, start `npm start` |
+
+| Database | Neon | Run `schema.sql` in the SQL Editor |
+
+| Redis | Render Key Value | Use the Internal URL as `REDIS\_URL` |
 
 
 
-\---
+Keep the backend and Redis in the same region.
 
 
 
-\## 👩‍💻 Author
+\## 11. Problems I faced and what I learned
 
 
 
-\*\*Priya Rani\*\* · \[GitHub](https://github.com/PriyaS876)
+\*\*1. Gemini rejected my requests in production\*\*
+
+The app worked on my laptop but failed after deployment. The error was "User location is not supported". At first the screen only showed "Analysis failed", so I changed the code to save and show the real error message. This showed that the Singapore server region was the problem. I moved the backend and Redis to Oregon (US West) and it worked.
+
+\*Learning: always log the real error, and server region can matter for third-party APIs.\*
+
+
+
+\*\*2. AI responses are slow\*\*
+
+Making users wait for the AI made the app feel stuck. I moved the AI call to a background queue with retries.
+
+\*Learning: use queues for slow tasks.\*
+
+
+
+\*\*3. Free server sleeps\*\*
+
+The free backend goes to sleep when idle, so the first request is slow.
+
+\*Learning: the frontend should handle slow responses and show a loading state.\*
+
+
+
+\## 12. Future plans
+
+
+
+\- Add tests with Jest
+
+\- Add CI with GitHub Actions
+
+\- Support DOCX resumes
+
+\- Show past analyses for each user
+
+\- Add Docker for easier setup
+
+
+
+\## 13. Author
+
+
+
+\*\*Priya Rani\*\*
+
+GitHub: \[PriyaS876](https://github.com/PriyaS876)
 
