@@ -14,7 +14,7 @@ Live demo: https://resume-matcher-blond.vercel.app
 
 
 
-<img src="docs/screenshot.png" alt="ResumeMatch result screen" width="800">
+
 
 
 
